@@ -1,0 +1,49 @@
+name: Release
+
+# Push a tag like v0.2.0 to publish a GitHub Release.
+# The Glama release is NOT automated (Glama has no API or webhook for it):
+# after this workflow succeeds, click Deploy and Make Release on the Glama admin page.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  container:
+    uses: ./.github/workflows/container.yml
+
+  release:
+    needs: [test, container]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag must be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+      - name: Next step on Glama
+        run: |
+          {
+            echo "### Glama release (manual)"
+            echo "1. Open https://glama.ai/mcp/servers/piovani/RAGscope/admin/dockerfile"
+            echo "2. Click **Deploy**, wait for the build test to pass"
+            echo "3. **Make Release** with version \`${GITHUB_REF_NAME#v}\`, changelog from the GitHub Release"
+          } >> "$GITHUB_STEP_SUMMARY"
