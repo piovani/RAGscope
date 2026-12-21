@@ -30,3 +30,7 @@ Official legal texts are not protected by copyright (Lei nยบ 9.610/1998, art. 8ย
 To update the law, save the page again over `sources/L13709.html`, run
 `make corpus`, then run `ragscope golden` to check the golden set still matches
 the text.
+
+A monthly workflow (`.github/workflows/lgpd-monitor.yml`, script `scripts/lgpd-update.sh`)
+downloads the official page and opens a pull request when the converted text differs.
+Run it by hand with `scripts/lgpd-update.sh`. After merging, run `ragscope ingest`.
