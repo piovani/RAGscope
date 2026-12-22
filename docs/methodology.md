@@ -197,16 +197,20 @@ questions, 10 candidates each), with Postgres, Ollama and the server running:
 | float16 (now) | 8.2 s | 7.1 s | 11.3 s | 0.677 | 0.886 | 0.795 |
 
 The relevant passages came out at the same ranks for all 95 questions. float16
-was faster on 86 of them. `hybrid-rerank-structural` in float16 also kept its
-saved scores (recall@1 0.695, recall@5 0.886).
+was faster on 86 of them. `hybrid-rerank-structural` in float16 also kept the
+metrics of its saved float32 run (recall@1 0.695, recall@5 0.886).
 
-The gain comes from memory: the GPU driver held 2.3 GB instead of 3.3 GB, so
-there was much less swapping. A machine with free memory should gain less. The
-conditions were noisy (swap 2.7 to 6 GB used, load average 10 to 55 from other
-processes), and each full run was done once. The November runs took 8.6 s on
-average in float32, so do not compare seconds across days. Set
-`RERANK_DTYPE=float32` to get the old behaviour. This setting does not affect
-the TEI container used on x86.
+Each full run was done once, float16 first. The conditions were noisy: load
+average about 33 to 52 during float16 and 11 to 22 during float32, and swap in
+use at the start 2.7 GB for float16 and 6.0 GB for float32. A shorter check with
+the reranker alone, on 10 questions and alternating the two precisions, agrees:
+means of 11.4 and 22.5 s in float32, 4.3 and 5.9 s in float16.
+
+The gain most likely comes from memory. In that shorter check the GPU driver
+held 2.3 GB instead of 3.3 GB, and the full float16 run wrote about 3.6 million
+pages to swap against 13.4 million in float32. A machine with free memory should
+gain less, but that was not tested. Set `RERANK_DTYPE=float32` to get the old
+behaviour. This setting does not affect the TEI container used on x86.
 
 ## Reproducing the results
 
