@@ -235,19 +235,26 @@ D and E are the finalists by the rule. Held-out set, 55 questions:
   interval starts at zero, not above it. Against `ablation-rerank`, D is +0.091
   [−0.073, +0.255] at recall@1. A was not a finalist, so the held-out set cannot
   tell the headings apart from simply dropping BM25.
-- **Lowering the BM25 weight made almost no difference.**
+- **Lowering the BM25 weight to 0.5 made almost no difference.** At that weight,
+  with 20 results from each side, a chunk found only by BM25 can never beat one
+  the vector search returned, so BM25 only reorders. This says nothing about
+  weights above about 0.76, where it can still add chunks.
 - **20 candidates** raised recall@5 on the golden set and not recall@1. It was not
   a finalist, so it has no held-out check.
-- **Truncation matters for the fixed chunks.** Reading up to 1024 tokens instead
+- **Truncation probably matters for the fixed chunks.** Reading up to 1024 tokens instead
   of 512 moved `ablation-rerank` from 0.677 to 0.735 at recall@1 (+0.058 [+0.005,
   +0.116]) and from 0.886 to 0.939 at recall@5 (+0.053 [+0.000, +0.105]). On A,
-  whose chunks mostly fit, nothing moved. This was a diagnostic: it has no
+  whose chunks mostly fit, there was no net change. This was a diagnostic: it has no
   held-out check, and its cost in latency and memory was not measured reliably.
 - Equal k is not equal text: the five fixed chunks hold about 2,560 words, the
   five structural ones about 1,200, and about 980 in E.
-- The held-out set shares 13 of its 55 evidence snippets word for word with the
-  golden set (the questions differ), so the two are not fully independent. Many
-  comparisons were made, so an interval that barely excludes zero is weak
+- The held-out set is less independent than hoped: in 26 of its 55 questions the
+  evidence equals, contains or is contained in a golden snippet (the questions
+  differ). Looked at afterwards, on the other 29, D and E are both above
+  `hybrid-rerank-structural`: recall@1 +0.138 [+0.034, +0.276] and recall@5
+  +0.172 [+0.034, +0.310] for each. That split was not planned and does not change
+  the verdict.
+- Many comparisons were made, so an interval that barely excludes zero is weak
   evidence.
 
 ## Latency

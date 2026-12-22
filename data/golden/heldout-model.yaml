@@ -1,7 +1,8 @@
 # HELD-OUT set for retrieval experiments. MODEL-WRITTEN, NOT HUMAN-REVIEWED.
 #
-# Written by an AI model from data/raw/lgpd.txt before any result of the
-# configurations it is used to check was seen. One question per entry of a
+# Written by an AI model from data/raw/lgpd.txt before any result of the new
+# variants (A to E in docs/methodology.md) was seen. The golden-set scores of the
+# existing reference configurations were already known. One question per entry of a
 # random sample (seed 20261222) of articles; long articles could be drawn twice.
 # Everyday wording on purpose. Kept apart from questions.yaml: do not merge it,
 # and do not tune against it. Used once, on the baseline, the reranked
