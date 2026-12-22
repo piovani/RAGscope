@@ -181,10 +181,32 @@ Limits of this method:
 
 ## Latency
 
-Latency numbers saved with the results are **not reliable** for the reranker. They
-were measured on an 8 GB Mac with the swap almost full, while Docker, Ollama and
-the reranker competed for memory. Treat them as an upper bound until they are
-measured again on a quiet machine.
+Latency depends heavily on the machine. The saved runs were measured on an 8 GB
+Mac with the swap almost full, where Docker, Ollama and the reranker compete for
+memory, so read the absolute numbers as "this laptop, that day".
+
+### Reranker precision
+
+The local reranker server (`scripts/rerank_server.py`) now loads the model in
+float16 on the Mac GPU. Measured on the same day with `ablation-rerank` (95
+questions, 10 candidates each), with Postgres, Ollama and the server running:
+
+| Precision | Mean | Median | p95 | recall@1 | recall@5 | MRR@5 |
+|---|--:|--:|--:|--:|--:|--:|
+| float32 (before) | 15.3 s | 12.7 s | 27.1 s | 0.677 | 0.886 | 0.795 |
+| float16 (now) | 8.2 s | 7.1 s | 11.3 s | 0.677 | 0.886 | 0.795 |
+
+The relevant passages came out at the same ranks for all 95 questions. float16
+was faster on 86 of them. `hybrid-rerank-structural` in float16 also kept its
+saved scores (recall@1 0.695, recall@5 0.886).
+
+The gain comes from memory: the GPU driver held 2.3 GB instead of 3.3 GB, so
+there was much less swapping. A machine with free memory should gain less. The
+conditions were noisy (swap 2.7 to 6 GB used, load average 10 to 55 from other
+processes), and each full run was done once. The November runs took 8.6 s on
+average in float32, so do not compare seconds across days. Set
+`RERANK_DTYPE=float32` to get the old behaviour. This setting does not affect
+the TEI container used on x86.
 
 ## Reproducing the results
 

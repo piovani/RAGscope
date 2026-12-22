@@ -334,7 +334,7 @@ RAGscope/
 - **One corpus, one language.** Conclusions may not carry over to other laws or domains.
 - **The golden set was written by a model.** Reviewed by other agents, not yet by a person.
 - **95 questions** cannot tell small differences apart, and the intervals assume independent questions when several come from the same article.
-- **Latency is not reliable.** It was measured on an 8 GB laptop with the swap nearly full. Treat the reranker's times as an upper bound.
+- **Latency is not reliable.** It was measured on an 8 GB laptop with the swap nearly full. Treat the reranker's times as an upper bound; the local server has since moved to float16, which made it faster on this machine ([measurements](docs/methodology.md#latency)).
 - **The answer judges are small models and uncalibrated** until a person grades the sample in `data/golden/grade-sheet.yaml`.
 - **Answers are measured once, with one 3B model.** The correctness and faithfulness numbers come from the same small model acting as judge and are not calibrated.
 - **The web demo and the API have no authentication.** Run them on localhost only, and read the warning in [integrations](docs/integrations.md) before exposing them to an assistant over the internet.
