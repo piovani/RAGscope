@@ -206,6 +206,50 @@ by a person, and used only for this. A finalist counts as better only if, agains
 recall@5 on the held-out set is above zero and the golden set points the same way.
 Anything else is inconclusive, and no default changes.
 
+### Results
+
+Δ is the paired bootstrap mean with its 95% interval. Golden set, 95 questions:
+
+| Variant | recall@1 | recall@5 | Compared with | Δ recall@1 | Δ recall@5 |
+|---|--:|--:|---|---|---|
+| A structural + reranker | 0.737 | 0.911 | `ablation-rerank` | +0.060 [−0.046, +0.165] | +0.025 [−0.047, +0.098] |
+| A | | | `hybrid-rerank-structural` | +0.042 [+0.000, +0.095] | +0.025 [−0.032, +0.081] |
+| B BM25 0.5, no reranker | 0.547 | 0.823 | `ablation-hybrid-structural` | +0.000 [−0.058, +0.058] | +0.011 [+0.000, +0.032] |
+| B2 BM25 0.5 + reranker | 0.705 | 0.900 | `hybrid-rerank-structural` | +0.011 [+0.000, +0.032] | +0.014 [+0.000, +0.039] |
+| C 20 candidates | 0.737 | 0.949 | A | +0.000 [−0.032, +0.032] | +0.039 [+0.004, +0.084] |
+| D headings | 0.784 | 0.916 | A | +0.047 [−0.011, +0.111] | +0.005 [−0.032, +0.042] |
+| D | | | `hybrid-rerank-structural` | +0.089 [+0.021, +0.163] | +0.030 [−0.032, +0.089] |
+| E 300 words | 0.739 | 0.896 | A | +0.002 [−0.037, +0.042] | −0.014 [−0.032, +0.000] |
+
+D and E are the finalists by the rule. Held-out set, 55 questions:
+
+| Config | recall@1 | recall@5 | Δ recall@1 vs `hybrid-rerank-structural` | Δ recall@5 |
+|---|--:|--:|---|---|
+| `baseline` | 0.364 | 0.745 | −0.273 [−0.436, −0.091] | −0.073 [−0.200, +0.055] |
+| `ablation-rerank` | 0.636 | 0.873 | +0.000 [−0.145, +0.145] | +0.055 [−0.073, +0.182] |
+| `hybrid-rerank-structural` | 0.636 | 0.818 | reference | reference |
+| D headings | 0.727 | 0.909 | +0.091 [+0.000, +0.182] | +0.091 [+0.000, +0.182] |
+| E 300 words | 0.691 | 0.909 | +0.055 [−0.036, +0.145] | +0.091 [+0.000, +0.182] |
+
+- **No variant passes the rule, so no default changes.** D comes closest, but its
+  interval starts at zero, not above it. Against `ablation-rerank`, D is +0.091
+  [−0.073, +0.255] at recall@1. A was not a finalist, so the held-out set cannot
+  tell the headings apart from simply dropping BM25.
+- **Lowering the BM25 weight made almost no difference.**
+- **20 candidates** raised recall@5 on the golden set and not recall@1. It was not
+  a finalist, so it has no held-out check.
+- **Truncation matters for the fixed chunks.** Reading up to 1024 tokens instead
+  of 512 moved `ablation-rerank` from 0.677 to 0.735 at recall@1 (+0.058 [+0.005,
+  +0.116]) and from 0.886 to 0.939 at recall@5 (+0.053 [+0.000, +0.105]). On A,
+  whose chunks mostly fit, nothing moved. This was a diagnostic: it has no
+  held-out check, and its cost in latency and memory was not measured reliably.
+- Equal k is not equal text: the five fixed chunks hold about 2,560 words, the
+  five structural ones about 1,200, and about 980 in E.
+- The held-out set shares 13 of its 55 evidence snippets word for word with the
+  golden set (the questions differ), so the two are not fully independent. Many
+  comparisons were made, so an interval that barely excludes zero is weak
+  evidence.
+
 ## Latency
 
 Latency depends heavily on the machine. The saved runs were measured on an 8 GB
