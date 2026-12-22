@@ -1,0 +1,32 @@
+name: Container
+
+# Builds the self-contained MCP image (Postgres 17 + pgvector + server) that mirrors
+# the Glama build spec, then does the MCP handshake against it.
+on:
+  pull_request:
+    paths:
+      - "deployments/glama/**"
+      - "scripts/mcp-smoke.sh"
+      - ".dockerignore"
+      - "go.mod"
+      - "go.sum"
+      - "cmd/**"
+      - "internal/**"
+      - "configs/**"
+      - ".github/workflows/container.yml"
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f deployments/glama/Dockerfile -t ragscope-glama .
+      - name: MCP handshake
+        run: scripts/mcp-smoke.sh ragscope-glama

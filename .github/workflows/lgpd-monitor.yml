@@ -1,0 +1,43 @@
+name: LGPD monitor
+
+# Once a month, downloads the official LGPD text and, if it changed, opens a pull request
+# with the new source page and regenerated corpus. A person reviews and merges it.
+# After merging, re-run `ragscope ingest` to refresh the database.
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Fetch and compare
+        id: fetch
+        run: scripts/lgpd-update.sh
+      - name: Open pull request
+        if: steps.fetch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.LGPD_MONITOR_TOKEN || github.token }}
+        run: |
+          branch="data/lgpd-update-$(date -u +%Y-%m)"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number -q '.[].number')" ]; then
+            echo "A pull request for $branch is already open"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/sources/L13709.html data/raw/lgpd.txt data/README.md
+          git commit -m "update LGPD text from Planalto"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Update LGPD text from Planalto" \
+            --body "The monthly monitor found a different text at the official page. Review the diff of \`data/raw/lgpd.txt\`, check whether the golden set in \`data/golden/\` still matches, and after merging run \`ragscope ingest\` to refresh the database."
