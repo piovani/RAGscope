@@ -1,11 +1,11 @@
 name: Release
 
-# Push a tag like v0.2.0 to publish a GitHub Release.
+# Push a tag like 0.2.0 or v0.2.0 to publish a GitHub Release.
 # The Glama release is NOT automated (Glama has no API or webhook for it):
 # after this workflow succeeds, click Deploy and Make Release on the Glama admin page.
 on:
   push:
-    tags: ["v*.*.*"]
+    tags: ["v*.*.*", "[0-9]*.*.*"]
 
 permissions:
   contents: read
