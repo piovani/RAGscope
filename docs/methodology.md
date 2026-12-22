@@ -181,10 +181,36 @@ Limits of this method:
 
 ## Latency
 
-Latency numbers saved with the results are **not reliable** for the reranker. They
-were measured on an 8 GB Mac with the swap almost full, while Docker, Ollama and
-the reranker competed for memory. Treat them as an upper bound until they are
-measured again on a quiet machine.
+Latency depends heavily on the machine. The saved runs were measured on an 8 GB
+Mac with the swap almost full, where Docker, Ollama and the reranker compete for
+memory, so read the absolute numbers as "this laptop, that day".
+
+### Reranker precision
+
+The local reranker server (`scripts/rerank_server.py`) now loads the model in
+float16 on the Mac GPU. Measured on the same day with `ablation-rerank` (95
+questions, 10 candidates each), with Postgres, Ollama and the server running:
+
+| Precision | Mean | Median | p95 | recall@1 | recall@5 | MRR@5 |
+|---|--:|--:|--:|--:|--:|--:|
+| float32 (before) | 15.3 s | 12.7 s | 27.1 s | 0.677 | 0.886 | 0.795 |
+| float16 (now) | 8.2 s | 7.1 s | 11.3 s | 0.677 | 0.886 | 0.795 |
+
+The relevant passages came out at the same ranks for all 95 questions. float16
+was faster on 86 of them. `hybrid-rerank-structural` in float16 also kept the
+metrics of its saved float32 run (recall@1 0.695, recall@5 0.886).
+
+Each full run was done once, float16 first. The conditions were noisy: load
+average about 33 to 52 during float16 and 11 to 22 during float32, and swap in
+use at the start 2.7 GB for float16 and 6.0 GB for float32. A shorter check with
+the reranker alone, on 10 questions and alternating the two precisions, agrees:
+means of 11.4 and 22.5 s in float32, 4.3 and 5.9 s in float16.
+
+The gain most likely comes from memory. In that shorter check the GPU driver
+held 2.3 GB instead of 3.3 GB, and the full float16 run wrote about 3.6 million
+pages to swap against 13.4 million in float32. A machine with free memory should
+gain less, but that was not tested. Set `RERANK_DTYPE=float32` to get the old
+behaviour. This setting does not affect the TEI container used on x86.
 
 ## Reproducing the results
 
