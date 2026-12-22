@@ -94,7 +94,7 @@ func (m MultiQuery) Retrieve(ctx context.Context, query string, k int) ([]domain
 		}
 		rankings = append(rankings, results)
 	}
-	return fuse(rankings, k), nil
+	return fuse(rankings, nil, k), nil
 }
 
 // parseRephrasings turns the model text into clean queries. Models add bullets

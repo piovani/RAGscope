@@ -10,6 +10,7 @@ Run it with `make rerank`. Settings (environment variables):
     RERANK_MODEL  cross-encoder to load (default BAAI/bge-reranker-v2-m3)
     PORT          port to listen on     (default 8082)
     RERANK_DTYPE  float16 or float32    (default float16 on the Mac GPU, float32 on CPU)
+    RERANK_MAX_LENGTH  tokens per query+passage pair before truncation (default 512)
 """
 
 import json
@@ -33,11 +34,13 @@ DTYPE = os.environ.get("RERANK_DTYPE", "float16" if DEVICE == "mps" else "float3
 if DTYPE not in ("float16", "float32"):
     raise SystemExit(f"RERANK_DTYPE must be float16 or float32, not {DTYPE!r}")
 
+MAX_LENGTH = int(os.environ.get("RERANK_MAX_LENGTH", "512"))
+
 print(f"loading {MODEL_NAME} on {DEVICE} ({DTYPE}) ...", flush=True)
 model = CrossEncoder(
     MODEL_NAME,
     device=DEVICE,
-    max_length=512,
+    max_length=MAX_LENGTH,
     model_kwargs={"torch_dtype": getattr(torch, DTYPE)},
 )
 print("ready", flush=True)
@@ -57,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            self._send(200, {"status": "ok", "model": MODEL_NAME, "device": DEVICE, "dtype": DTYPE})
+            self._send(200, {"status": "ok", "model": MODEL_NAME, "device": DEVICE, "dtype": DTYPE, "max_length": MAX_LENGTH})
         else:
             self._send(404, {"error": "not found"})
 

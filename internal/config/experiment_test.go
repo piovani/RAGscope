@@ -205,3 +205,22 @@ func TestRewriteQueryCountDefault(t *testing.T) {
 		t.Errorf("explicit = %d, want 5", e.RewriteQueryCount())
 	}
 }
+
+func TestQualityOptions(t *testing.T) {
+	exp, err := Load("../../configs/experiments/ablation-hybrid-structural.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain := exp.Collection()
+
+	exp.Chunking.Titles = true
+	if got := exp.Collection(); got != plain+"_titles" {
+		t.Errorf("titles collection = %q, want %q", got, plain+"_titles")
+	}
+	for _, w := range []float64{0, -1} {
+		exp.Retrieval.BM25Weight = &w
+		if exp.Validate() == nil {
+			t.Errorf("bm25_weight %v must be rejected", w)
+		}
+	}
+}

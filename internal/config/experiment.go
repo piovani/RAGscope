@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"os"
 
@@ -26,6 +27,10 @@ type Chunking struct {
 	Strategy  string `yaml:"strategy"` // fixed | recursive | structural | semantic
 	MaxTokens int    `yaml:"max_tokens"`
 	Overlap   int    `yaml:"overlap,omitempty"`
+
+	// Titles puts the chapter and section headings at the start of each chunk
+	// (structural only).
+	Titles bool `yaml:"titles,omitempty"`
 }
 
 type Embedding struct {
@@ -36,6 +41,10 @@ type Retrieval struct {
 	Mode   string `yaml:"mode"` // vector | bm25 | hybrid
 	K      int    `yaml:"k"`
 	Fusion string `yaml:"fusion,omitempty"` // rrf (hybrid only)
+
+	// BM25Weight is the weight of the BM25 ranking in the fusion, relative to
+	// the vector one (hybrid only). Unset means 1: both count the same.
+	BM25Weight *float64 `yaml:"bm25_weight,omitempty"`
 
 	// Rewrite changes the question before searching: "none" (default), "hyde"
 	// (search with a hypothetical answer too) or "multi_query" (search with
@@ -102,8 +111,12 @@ func isLoopback(raw string) bool {
 // experiment name. So experiments that differ only in retrieval, reranking or
 // generation share one index and need a single ingest.
 func (e *Experiment) Collection() string {
-	return fmt.Sprintf("%s_%s-%d-%d_%s",
+	name := fmt.Sprintf("%s_%s-%d-%d_%s",
 		e.Corpus, e.Chunking.Strategy, e.Chunking.MaxTokens, e.Chunking.Overlap, e.Embedding.Model)
+	if e.Chunking.Titles {
+		name += "_titles"
+	}
+	return name
 }
 
 // RewriteQueryCount is how many rephrasings multi_query asks the model for.
@@ -165,6 +178,17 @@ func (e *Experiment) Validate() error {
 	}
 	if e.Chunking.MaxTokens <= 0 {
 		add("chunking.max_tokens must be > 0")
+	}
+	if e.Chunking.Titles && e.Chunking.Strategy != "structural" {
+		add("chunking.titles only applies to the structural strategy")
+	}
+	if w := e.Retrieval.BM25Weight; w != nil {
+		if e.Retrieval.Mode != "hybrid" {
+			add("retrieval.bm25_weight only applies to hybrid mode")
+		}
+		if !(*w > 0) || math.IsInf(*w, 1) {
+			add("retrieval.bm25_weight must be a number > 0")
+		}
 	}
 	if e.Embedding.Model == "" {
 		add("embedding.model is required")

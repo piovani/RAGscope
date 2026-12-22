@@ -179,6 +179,84 @@ Limits of this method:
 - Every run saves a fingerprint of the golden set. `report` warns when it compares
   results that were scored on different versions of it.
 
+## Retrieval quality round (reranker setups)
+
+Written and committed before any of these variants was run. Each changes one
+thing:
+
+| Config | Change | Compared with |
+|---|---|---|
+| `quality-rerank-structural` (A) | structural chunks, reranker, no BM25 | `ablation-rerank`, `hybrid-rerank-structural` |
+| `quality-hybrid-structural-bm25w05` (B) | BM25 weight 0.5 in RRF | `ablation-hybrid-structural` |
+| `quality-hybrid-rerank-structural-bm25w05` (B2) | the same, with the reranker | `hybrid-rerank-structural` |
+| `quality-rerank-structural-20` (C) | A with 20 candidates | A |
+| `quality-rerank-structural-titles` (D) | A with chapter and section headings in each chunk | A |
+| `quality-rerank-structural-300` (E) | A with long articles split at 300 words | A |
+
+The weight 0.5 and the size of 300 words were picked once, not tuned.
+Separately, as a diagnostic only, `ablation-rerank` and A are run with the
+reranker reading up to 1024 tokens per pair (`RERANK_MAX_LENGTH=1024`).
+
+**Decision rule.** The finalists are the two variants (A to E) with the highest
+recall@1 on the 95 golden questions; ties go to recall@5, then MRR. They run,
+together with `baseline`, `ablation-rerank` and `hybrid-rerank-structural`, on
+`data/golden/heldout-model.yaml`: 55 questions written by a model, not reviewed
+by a person, and used only for this. A finalist counts as better only if, against
+`hybrid-rerank-structural`, the paired bootstrap 95% interval of recall@1 or
+recall@5 on the held-out set is above zero and the golden set points the same way.
+Anything else is inconclusive, and no default changes.
+
+### Results
+
+Δ is the paired bootstrap mean with its 95% interval. Golden set, 95 questions:
+
+| Variant | recall@1 | recall@5 | Compared with | Δ recall@1 | Δ recall@5 |
+|---|--:|--:|---|---|---|
+| A structural + reranker | 0.737 | 0.911 | `ablation-rerank` | +0.060 [−0.046, +0.165] | +0.025 [−0.047, +0.098] |
+| A | | | `hybrid-rerank-structural` | +0.042 [+0.000, +0.095] | +0.025 [−0.032, +0.081] |
+| B BM25 0.5, no reranker | 0.547 | 0.823 | `ablation-hybrid-structural` | +0.000 [−0.058, +0.058] | +0.011 [+0.000, +0.032] |
+| B2 BM25 0.5 + reranker | 0.705 | 0.900 | `hybrid-rerank-structural` | +0.011 [+0.000, +0.032] | +0.014 [+0.000, +0.039] |
+| C 20 candidates | 0.737 | 0.949 | A | +0.000 [−0.032, +0.032] | +0.039 [+0.004, +0.084] |
+| D headings | 0.784 | 0.916 | A | +0.047 [−0.011, +0.111] | +0.005 [−0.032, +0.042] |
+| D | | | `hybrid-rerank-structural` | +0.089 [+0.021, +0.163] | +0.030 [−0.032, +0.089] |
+| E 300 words | 0.739 | 0.896 | A | +0.002 [−0.037, +0.042] | −0.014 [−0.032, +0.000] |
+
+D and E are the finalists by the rule. Held-out set, 55 questions:
+
+| Config | recall@1 | recall@5 | Δ recall@1 vs `hybrid-rerank-structural` | Δ recall@5 |
+|---|--:|--:|---|---|
+| `baseline` | 0.364 | 0.745 | −0.273 [−0.436, −0.091] | −0.073 [−0.200, +0.055] |
+| `ablation-rerank` | 0.636 | 0.873 | +0.000 [−0.145, +0.145] | +0.055 [−0.073, +0.182] |
+| `hybrid-rerank-structural` | 0.636 | 0.818 | reference | reference |
+| D headings | 0.727 | 0.909 | +0.091 [+0.000, +0.182] | +0.091 [+0.000, +0.182] |
+| E 300 words | 0.691 | 0.909 | +0.055 [−0.036, +0.145] | +0.091 [+0.000, +0.182] |
+
+- **No variant passes the rule, so no default changes.** D comes closest, but its
+  interval starts at zero, not above it. Against `ablation-rerank`, D is +0.091
+  [−0.073, +0.255] at recall@1. A was not a finalist, so the held-out set cannot
+  tell the headings apart from simply dropping BM25.
+- **Lowering the BM25 weight to 0.5 made almost no difference.** At that weight,
+  with 20 results from each side, a chunk found only by BM25 can never beat one
+  the vector search returned, so BM25 only reorders. This says nothing about
+  weights above about 0.76, where it can still add chunks.
+- **20 candidates** raised recall@5 on the golden set and not recall@1. It was not
+  a finalist, so it has no held-out check.
+- **Truncation probably matters for the fixed chunks.** Reading up to 1024 tokens instead
+  of 512 moved `ablation-rerank` from 0.677 to 0.735 at recall@1 (+0.058 [+0.005,
+  +0.116]) and from 0.886 to 0.939 at recall@5 (+0.053 [+0.000, +0.105]). On A,
+  whose chunks mostly fit, there was no net change. This was a diagnostic: it has no
+  held-out check, and its cost in latency and memory was not measured reliably.
+- Equal k is not equal text: the five fixed chunks hold about 2,560 words, the
+  five structural ones about 1,200, and about 980 in E.
+- The held-out set is less independent than hoped: in 26 of its 55 questions the
+  evidence equals, contains or is contained in a golden snippet (the questions
+  differ). Looked at afterwards, on the other 29, D and E are both above
+  `hybrid-rerank-structural`: recall@1 +0.138 [+0.034, +0.276] and recall@5
+  +0.172 [+0.034, +0.310] for each. That split was not planned and does not change
+  the verdict.
+- Many comparisons were made, so an interval that barely excludes zero is weak
+  evidence.
+
 ## Latency
 
 Latency depends heavily on the machine. The saved runs were measured on an 8 GB
