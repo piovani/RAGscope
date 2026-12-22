@@ -1,0 +1,283 @@
+# HELD-OUT set for retrieval experiments. MODEL-WRITTEN, NOT HUMAN-REVIEWED.
+#
+# Written by an AI model from data/raw/lgpd.txt before any result of the
+# configurations it is used to check was seen. One question per entry of a
+# random sample (seed 20261222) of articles; long articles could be drawn twice.
+# Everyday wording on purpose. Kept apart from questions.yaml: do not merge it,
+# and do not tune against it. Used once, on the baseline, the reranked
+# references and the finalists (see docs/methodology.md).
+
+- id: held-001
+  question: "Os municípios também precisam seguir essa lei ou é só coisa do governo federal?"
+  evidence:
+    - "devem ser observadas pela União, Estados, Distrito Federal e Municípios"
+
+- id: held-002
+  question: "A lei leva em conta que as empresas precisam inovar e concorrer, ou só olha o lado da privacidade?"
+  evidence:
+    - "a livre iniciativa, a livre concorrência e a defesa do consumidor"
+
+- id: held-003
+  question: "Uma empresa com sede fora do Brasil precisa obedecer se vende produtos para quem mora aqui?"
+  evidence:
+    - "a oferta ou o fornecimento de bens ou serviços ou o tratamento de dados de indivíduos localizados no território nacional"
+
+- id: held-004
+  question: "Se eu guardo os contatos dos meus amigos só para uso pessoal, essa lei vale para mim?"
+  evidence:
+    - "realizado por pessoa natural para fins exclusivamente particulares e não econômicos"
+
+- id: held-005
+  question: "Como a lei chama a situação em que um dado fica congelado por um tempo, guardado mas sem ninguém usar?"
+  evidence:
+    - "suspensão temporária de qualquer operação de tratamento, mediante guarda do dado pessoal"
+
+- id: held-006
+  question: "Mandar informações de clientes para um país estrangeiro tem um nome específico na lei?"
+  evidence:
+    - "transferência de dados pessoais para país estrangeiro ou organismo internacional do qual o país seja membro"
+
+- id: held-007
+  question: "Uma loja pode pedir mais informações do que realmente precisa para fazer a venda?"
+  evidence:
+    - "limitação do tratamento ao mínimo necessário para a realização de suas finalidades"
+
+- id: held-008
+  question: "Um banco pode usar minhas informações para decidir se me dá crédito, mesmo sem eu autorizar?"
+  evidence:
+    - "para a proteção do crédito, inclusive quanto ao disposto na legislação pertinente"
+
+- id: held-009
+  question: "Se eu mesmo publiquei uma informação para todo mundo ver, ainda precisam pedir minha permissão para usar?"
+  evidence:
+    - "dispensada a exigência do consentimento previsto no caput deste artigo para os dados tornados manifestamente públicos pelo titular"
+
+- id: held-010
+  question: "Se der briga sobre eu ter ou não autorizado, quem tem que provar?"
+  evidence:
+    - "Cabe ao controlador o ônus da prova de que o consentimento foi obtido"
+
+- id: held-011
+  question: "O plano de saúde pode olhar meu histórico de doenças para decidir se me aceita como cliente?"
+  evidence:
+    - "para a prática de seleção de riscos na contratação de qualquer modalidade"
+
+- id: held-012
+  question: "Se tiraram meu nome dos registros mas dá para descobrir quem sou sem muito trabalho, a lei ainda protege?"
+  evidence:
+    - "quando, com esforços razoáveis, puder ser revertido"
+
+- id: held-013
+  question: "Pesquisadores de saúde pública podem publicar um estudo mostrando quem eram as pessoas analisadas?"
+  evidence:
+    - "em nenhuma hipótese poderá revelar dados pessoais"
+
+- id: held-014
+  question: "Quando o serviço já fez o que tinha que fazer com minhas informações, ele pode continuar mexendo nelas?"
+  evidence:
+    - "verificação de que a finalidade foi alcançada ou de que os dados deixaram de ser necessários"
+
+- id: held-015
+  question: "Quero saber para quais outras empresas e órgãos passaram meus dados. Posso cobrar isso?"
+  evidence:
+    - "informação das entidades públicas e privadas com as quais o controlador realizou uso compartilhado de dados"
+
+- id: held-016
+  question: "Vão me cobrar alguma taxa quando eu pedir para exercer meus direitos sobre meus dados?"
+  evidence:
+    - "será atendido sem custos para o titular"
+
+- id: held-017
+  question: "Um computador recusou meu pedido automaticamente. Posso pedir que reavaliem essa decisão?"
+  evidence:
+    - "direito a solicitar a revisão de decisões tomadas unicamente com base em tratamento automatizado"
+
+- id: held-018
+  question: "Posso entrar na justiça junto com outras pessoas para defender nossos dados?"
+  evidence:
+    - "poderá ser exercida em juízo, individual ou coletivamente"
+
+- id: held-019
+  question: "Uma repartição pública precisa avisar em algum lugar, como no site, o que faz com os dados das pessoas?"
+  evidence:
+    - "em veículos de fácil acesso, preferencialmente em seus sítios eletrônicos"
+
+- id: held-020
+  question: "Cartório também tem que seguir as regras como se fosse órgão do governo?"
+  evidence:
+    - "Os serviços notariais e de registro exercidos em caráter privado, por delegação do Poder Público, terão o mesmo tratamento"
+
+- id: held-021
+  question: "O governo pode simplesmente repassar o cadastro dos cidadãos para uma empresa privada?"
+  evidence:
+    - "É vedado ao Poder Público transferir a entidades privadas dados pessoais constantes de bases de dados a que tenha acesso"
+
+- id: held-022
+  question: "Se uma prefeitura estiver desrespeitando a lei com nossas informações, o que o fiscalizador pode mandar para ela parar?"
+  evidence:
+    - "poderá enviar informe com medidas cabíveis para fazer cessar a violação"
+
+- id: held-023
+  question: "A agência pode pedir que um órgão do governo divulgue um estudo sobre os riscos do que faz com os dados?"
+  evidence:
+    - "poderá solicitar a agentes do Poder Público a publicação de relatórios de impacto"
+
+- id: held-024
+  question: "Para hospedar dados lá fora, selos ou certificados podem servir como garantia?"
+  evidence:
+    - "selos, certificados e códigos de conduta regularmente emitidos"
+
+- id: held-025
+  question: "Posso autorizar que minhas informações sejam enviadas para outro país? Como essa autorização tem que ser pedida?"
+  evidence:
+    - "consentimento específico e em destaque para a transferência, com informação prévia sobre o caráter internacional da operação"
+
+- id: held-026
+  question: "O que é analisado para decidir se um país estrangeiro protege bem as informações?"
+  evidence:
+    - "as normas gerais e setoriais da legislação em vigor no país de destino"
+
+- id: held-027
+  question: "Se a empresa mudar as garantias que usava para mandar dados ao exterior, precisa avisar alguém?"
+  evidence:
+    - "deverão ser comunicadas à autoridade nacional"
+
+- id: held-028
+  question: "Quem pode definir por quanto tempo os registros precisam ser guardados e padrões para os sistemas conversarem entre si?"
+  evidence:
+    - "dispor sobre padrões de interoperabilidade para fins de portabilidade"
+
+- id: held-029
+  question: "Num processo por vazamento, o juiz pode exigir que a empresa prove em vez de mim?"
+  evidence:
+    - "poderá inverter o ônus da prova a favor do titular dos dados"
+
+- id: held-030
+  question: "A empresa consegue se livrar de pagar indenização se a culpa foi toda do próprio usuário?"
+  evidence:
+    - "que o dano é decorrente de culpa exclusiva do titular dos dados ou de terceiro"
+
+- id: held-031
+  question: "Quando se considera que uma empresa cuidou dos dados de forma errada, mesmo sem ter descumprido regra escrita?"
+  evidence:
+    - "quando não fornecer a segurança que o titular dele pode esperar"
+
+- id: held-032
+  question: "Se o problema aconteceu numa compra, continuam valendo as regras de proteção ao consumidor?"
+  evidence:
+    - "no âmbito das relações de consumo permanecem sujeitas às regras de responsabilidade previstas na legislação pertinente"
+
+- id: held-033
+  question: "A segurança das informações precisa ser pensada já quando o aplicativo está sendo planejado?"
+  evidence:
+    - "desde a fase de concepção do produto ou do serviço até a sua execução"
+
+- id: held-034
+  question: "Depois que o contrato acabou, quem mexeu nos dados ainda tem obrigação de protegê-los?"
+  evidence:
+    - "em relação aos dados pessoais, mesmo após o seu término"
+
+- id: held-035
+  question: "As empresas podem se juntar numa associação e criar um código próprio de como cuidar de dados?"
+  evidence:
+    - "individualmente ou por meio de associações, poderão formular regras de boas práticas e de governança"
+
+- id: held-036
+  question: "Um programa interno de privacidade precisa prever o que fazer quando acontece um vazamento?"
+  evidence:
+    - "conte com planos de resposta a incidentes e remediação"
+
+- id: held-037
+  question: "Qual é o teto da multa que uma empresa pode levar por cada irregularidade?"
+  evidence:
+    - "limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração"
+
+- id: held-038
+  question: "O governo pode proibir de vez uma empresa de trabalhar com informações de pessoas?"
+  evidence:
+    - "proibição parcial ou total do exercício de atividades relacionadas a tratamento de dados"
+
+- id: held-039
+  question: "Antes de criar a fórmula de cálculo das multas, a sociedade tem chance de opinar?"
+  evidence:
+    - "que deverá ser objeto de consulta pública"
+
+- id: held-040
+  question: "Quando chega a notificação de uma multa que cresce a cada dia, o que precisa estar escrito nela?"
+  evidence:
+    - "a descrição da obrigação imposta, o prazo razoável e estipulado pelo órgão para o seu cumprimento"
+
+- id: held-041
+  question: "A agência de proteção de dados tem um canal de ouvidoria na sua estrutura?"
+  evidence:
+    - "IV - Ouvidoria"
+
+- id: held-042
+  question: "Quanto tempo fica no cargo quem dirige a agência?"
+  evidence:
+    - "O mandato dos membros do Conselho Diretor será de 4 (quatro) anos"
+
+- id: held-043
+  question: "Quem desrespeita a quarentena depois de sair da diretoria da agência comete que tipo de falta?"
+  evidence:
+    - "caracteriza ato de improbidade administrativa"
+
+- id: held-044
+  question: "Enquanto a agência não tinha organização própria, quem dava suporte para ela funcionar?"
+  evidence:
+    - "receberá o apoio técnico e administrativo da Casa Civil da Presidência da República"
+
+- id: held-045
+  question: "Quem escolhe e quem nomeia as pessoas para os cargos de confiança dentro da agência?"
+  evidence:
+    - "serão indicados pelo Conselho Diretor e nomeados ou designados pelo Diretor-Presidente"
+
+- id: held-046
+  question: "Outro órgão do governo pode aplicar as punições dessa lei no lugar da agência?"
+  evidence:
+    - "compete exclusivamente à ANPD"
+
+- id: held-047
+  question: "A agência pode ganhar dinheiro vendendo livros e material que ela produz?"
+  evidence:
+    - "o produto da venda de publicações, material técnico, dados e informações"
+
+- id: held-048
+  question: "De onde vêm os móveis, prédios e outros bens que pertencem à agência?"
+  evidence:
+    - "que lhe forem transferidos pelos órgãos da Presidência da República"
+
+- id: held-049
+  question: "Quem participa do conselho de proteção de dados recebe salário por isso?"
+  evidence:
+    - "considerada prestação de serviço público relevante, não remunerada"
+
+- id: held-050
+  question: "Ensinar a população sobre privacidade é tarefa de alguém segundo a lei?"
+  evidence:
+    - "disseminar o conhecimento sobre a proteção de dados pessoais e da privacidade à população"
+
+- id: held-051
+  question: "Essa lei mexeu no Marco Civil para eu poder pedir que apaguem tudo quando deixo de usar um site?"
+  evidence:
+    - "exclusão definitiva dos dados pessoais que tiver fornecido a determinada aplicação de internet"
+
+- id: held-052
+  question: "Como fica o acesso aos dados das avaliações do ensino superior e dos censos escolares?"
+  evidence:
+    - "editarão regulamentos específicos para o acesso a dados tratados pela União"
+
+- id: held-053
+  question: "E os cadastros antigos, criados antes de a lei valer, têm que se adequar de uma vez?"
+  evidence:
+    - "adequação progressiva de bancos de dados constituídos até a data de entrada em vigor desta Lei"
+
+- id: held-054
+  question: "Se um tratado internacional me dá mais um direito, a lei brasileira de dados anula?"
+  evidence:
+    - "não excluem outros previstos no ordenamento jurídico pátrio"
+
+- id: held-055
+  question: "A partir de quando as punições começaram a valer?"
+  evidence:
+    - "dia 1º de agosto de 2021, quanto aos arts. 52, 53 e 54"

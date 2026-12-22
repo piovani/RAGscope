@@ -3,6 +3,7 @@ package retrieve
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/piovani/RAGscope/internal/domain"
@@ -56,5 +57,29 @@ func TestHybridStopsOnError(t *testing.T) {
 	_, err := Hybrid{Retrievers: []Retriever{ranked{name: "vector"}, broken}}.Retrieve(context.Background(), "q", 3)
 	if err == nil {
 		t.Fatal("expected the retriever error")
+	}
+}
+
+func TestFuseWeights(t *testing.T) {
+	chunk := func(id string) domain.ScoredChunk { return domain.ScoredChunk{Chunk: domain.Chunk{ID: id}} }
+	rankings := [][]domain.ScoredChunk{{chunk("v1"), chunk("v2")}, {chunk("b1"), chunk("v2")}}
+	ids := func(weights []float64) []string {
+		var out []string
+		for _, c := range fuse(rankings, weights, 3) {
+			out = append(out, c.ID)
+		}
+		return out
+	}
+
+	// Plain RRF, with or without explicit weights of 1.
+	plain := []string{"v2", "b1", "v1"}
+	for _, weights := range [][]float64{nil, {1, 1}} {
+		if got := ids(weights); !slices.Equal(got, plain) {
+			t.Errorf("weights %v: got %v, want %v", weights, got, plain)
+		}
+	}
+	// A weaker second ranking can no longer put its own first above v1.
+	if got, want := ids([]float64{1, 0.5}), []string{"v2", "v1", "b1"}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
 	}
 }

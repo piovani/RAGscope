@@ -1,0 +1,21 @@
+# B2: hybrid-rerank-structural with BM25 weighted 0.5.
+name: quality-hybrid-rerank-structural-bm25w05
+corpus: br-legislation-v1
+chunking:
+  strategy: structural
+  max_tokens: 512
+  overlap: 64
+embedding:
+  model: bge-m3
+retrieval:
+  mode: hybrid
+  k: 10
+  fusion: rrf
+  bm25_weight: 0.5
+reranker:
+  model: bge-reranker-v2-m3
+  top_n: 5
+generator:
+  provider: ollama
+  model: llama3.2:3b
+  temperature: 0

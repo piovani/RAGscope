@@ -179,6 +179,33 @@ Limits of this method:
 - Every run saves a fingerprint of the golden set. `report` warns when it compares
   results that were scored on different versions of it.
 
+## Retrieval quality round (reranker setups)
+
+Written and committed before any of these variants was run. Each changes one
+thing:
+
+| Config | Change | Compared with |
+|---|---|---|
+| `quality-rerank-structural` (A) | structural chunks, reranker, no BM25 | `ablation-rerank`, `hybrid-rerank-structural` |
+| `quality-hybrid-structural-bm25w05` (B) | BM25 weight 0.5 in RRF | `ablation-hybrid-structural` |
+| `quality-hybrid-rerank-structural-bm25w05` (B2) | the same, with the reranker | `hybrid-rerank-structural` |
+| `quality-rerank-structural-20` (C) | A with 20 candidates | A |
+| `quality-rerank-structural-titles` (D) | A with chapter and section headings in each chunk | A |
+| `quality-rerank-structural-300` (E) | A with long articles split at 300 words | A |
+
+The weight 0.5 and the size of 300 words were picked once, not tuned.
+Separately, as a diagnostic only, `ablation-rerank` and A are run with the
+reranker reading up to 1024 tokens per pair (`RERANK_MAX_LENGTH=1024`).
+
+**Decision rule.** The finalists are the two variants (A to E) with the highest
+recall@1 on the 95 golden questions; ties go to recall@5, then MRR. They run,
+together with `baseline`, `ablation-rerank` and `hybrid-rerank-structural`, on
+`data/golden/heldout-model.yaml`: 55 questions written by a model, not reviewed
+by a person, and used only for this. A finalist counts as better only if, against
+`hybrid-rerank-structural`, the paired bootstrap 95% interval of recall@1 or
+recall@5 on the held-out set is above zero and the golden set points the same way.
+Anything else is inconclusive, and no default changes.
+
 ## Latency
 
 Latency depends heavily on the machine. The saved runs were measured on an 8 GB

@@ -38,7 +38,7 @@ func newChunker(c config.Chunking) (ingest.Chunker, error) {
 	case "fixed":
 		return ingest.Fixed{Size: c.MaxTokens, Overlap: c.Overlap}, nil
 	case "structural":
-		return ingest.Structural{MaxWords: c.MaxTokens, Overlap: c.Overlap}, nil
+		return ingest.Structural{MaxWords: c.MaxTokens, Overlap: c.Overlap, Titles: c.Titles}, nil
 	}
 	return nil, fmt.Errorf("chunking strategy %q is not implemented yet (use \"fixed\" or \"structural\")", c.Strategy)
 }
@@ -67,7 +67,11 @@ func newRetriever(ctx context.Context, exp *config.Experiment, db *store.Store) 
 		if err != nil {
 			return nil, err
 		}
-		retriever = retrieve.Hybrid{Retrievers: []retrieve.Retriever{vector, bm25}}
+		hybrid := retrieve.Hybrid{Retrievers: []retrieve.Retriever{vector, bm25}}
+		if w := exp.Retrieval.BM25Weight; w != nil {
+			hybrid.Weights = []float64{1, *w}
+		}
+		retriever = hybrid
 	default:
 		return nil, fmt.Errorf("retrieval mode %q is not implemented yet", exp.Retrieval.Mode)
 	}

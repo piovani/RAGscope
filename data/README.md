@@ -4,7 +4,7 @@
 |---|---|
 | `sources/` | Original pages as downloaded. Never edited by hand. |
 | `raw/` | Clean `.txt` documents that `ragscope ingest` reads. Generated from `sources/`. |
-| `golden/` | The golden set used by `ragscope eval`. |
+| `golden/` | The golden set used by `ragscope eval`, plus `heldout-model.yaml`, a model-written, not human-reviewed set used only to check finalists. |
 
 ## LGPD (Lei nº 13.709/2018)
 

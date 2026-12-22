@@ -1,6 +1,7 @@
 package ingest
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -83,5 +84,31 @@ func TestStructuralWithoutArticlesFallsBackToWindows(t *testing.T) {
 func TestStructuralRejectsBadSettings(t *testing.T) {
 	if _, err := (Structural{MaxWords: 0}).Chunk(domain.Document{Text: "x"}); err == nil {
 		t.Error("expected an error for MaxWords = 0")
+	}
+}
+
+func TestStructuralTitles(t *testing.T) {
+	text := "LEI\nCAPÍTULO I\n\nGERAL\n\nArt. 1º um dois.\n\nSeção I\n\nDas Regras\n\nArt. 2º tres.\n\n" +
+		"CAPÍTULO II\n\n(Redação dada pela Lei nº 1)\n\nFINAL\n\nArt. 3º quatro cinco seis."
+
+	chunks, err := Structural{MaxWords: 4, Overlap: 1, Titles: true}.Chunk(domain.Document{ID: "d", Text: text})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var got []string
+	for _, c := range chunks {
+		got = append(got, c.Text)
+	}
+	want := []string{
+		"LEI",
+		"CAPÍTULO I GERAL\nArt. 1º um dois.",
+		"CAPÍTULO I GERAL Seção I Das Regras\nArt. 2º tres.",
+		// A new chapter drops the section, and every window gets the heading.
+		"CAPÍTULO II FINAL\nArt. 3º quatro cinco",
+		"CAPÍTULO II FINAL\ncinco seis.",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q\nwant %q", got, want)
 	}
 }

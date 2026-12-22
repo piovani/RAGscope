@@ -1,0 +1,19 @@
+# E: A with long articles split at 300 words, so fewer pairs pass 512 tokens.
+name: quality-rerank-structural-300
+corpus: br-legislation-v1
+chunking:
+  strategy: structural
+  max_tokens: 300
+  overlap: 40
+embedding:
+  model: bge-m3
+retrieval:
+  mode: vector
+  k: 10
+reranker:
+  model: bge-reranker-v2-m3
+  top_n: 5
+generator:
+  provider: ollama
+  model: llama3.2:3b
+  temperature: 0

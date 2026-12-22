@@ -19,6 +19,10 @@ const rrfK = 60
 // (cosine similarity, BM25) never need to be compared.
 type Hybrid struct {
 	Retrievers []Retriever
+
+	// Weights multiplies the contribution of the retriever at the same index.
+	// A missing entry counts as 1, so nil is plain RRF.
+	Weights []float64
 }
 
 func (h Hybrid) Name() string { return "hybrid" }
@@ -35,18 +39,22 @@ func (h Hybrid) Retrieve(ctx context.Context, query string, k int) ([]domain.Sco
 		}
 		rankings = append(rankings, results)
 	}
-	return fuse(rankings, k), nil
+	return fuse(rankings, h.Weights, k), nil
 }
 
 // fuse merges rankings with Reciprocal Rank Fusion and returns the top k.
 // Ties are broken by chunk ID so the result is always the same.
-func fuse(rankings [][]domain.ScoredChunk, k int) []domain.ScoredChunk {
+func fuse(rankings [][]domain.ScoredChunk, weights []float64, k int) []domain.ScoredChunk {
 	scores := map[string]float64{}
 	chunks := map[string]domain.Chunk{}
 
-	for _, results := range rankings {
+	for i, results := range rankings {
+		weight := 1.0
+		if i < len(weights) {
+			weight = weights[i]
+		}
 		for position, result := range results {
-			scores[result.ID] += 1 / float64(rrfK+position+1)
+			scores[result.ID] += weight / float64(rrfK+position+1)
 			chunks[result.ID] = result.Chunk
 		}
 	}
