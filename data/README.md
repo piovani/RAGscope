@@ -10,7 +10,7 @@
 
 - **Source:** `sources/L13709.html`, the compiled text from
   <https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm>,
-  saved on 2026-11-06 (windows-1252, as published).
+  saved on 2027-01-01 (windows-1252, as published).
 - **Why not copy and paste the text:** the page shows revoked wording struck
   through. Plain-text copy loses the strike, and old and current versions get
   mixed (the same inciso appeared up to 5 times). The converter reads the HTML
